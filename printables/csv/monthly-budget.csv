@@ -1,0 +1,12 @@
+type,item,group,planned_monthly,actual_monthly
+income,Paycheck,,,
+spending,Rent or mortgage,needs,,
+spending,Utilities,needs,,
+spending,Groceries,needs,,
+spending,Gas and transit,needs,,
+spending,Phone and internet,needs,,
+spending,Insurance,needs,,
+spending,Minimum debt payments,needs,,
+spending,Eating out,wants,,
+spending,Subscriptions,wants,,
+spending,Emergency fund,savings,,

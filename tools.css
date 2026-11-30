@@ -258,3 +258,5 @@
 .pt-tool .cal{font-size:12px}}
 .pt-tool .big-date.short{color:var(--red)}
 .pt-tool .receipt small{font-size:12px;color:var(--ink-2);font-family:var(--body)}
+.pt-tool .help-in{background:var(--kraft-light);border-radius:10px;padding:11px 13px;font:500 14px/1.45 var(--body);color:var(--ink);margin:12px 0 0}
+.pt-tool .help-in a{color:var(--pen);font-weight:700}

@@ -4,7 +4,7 @@ var host = document.querySelector('[data-tool="monthly-budget"]');
 if (!host || host.getAttribute('data-pt-ready')) return;
 host.setAttribute('data-pt-ready', '1');
 host.classList.add('pt-tool');
-host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Money coming in</h2>\n      <p class=\"hint\">Take-home pay (after tax), benefits, child support, side income. Example numbers are filled in.</p>\n      <div class=\"grid-rows\" id=\"incomes\"></div>\n      <button class=\"add\" type=\"button\" data-add=\"income\">+ Add income</button>\n      <div id=\"groups\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your month</span><span data-today></span></div>\n      <div class=\"row\"><span>Coming in</span><span class=\"num\" id=\"r-in\"></span></div>\n      <div class=\"row\"><span>Going out</span><span class=\"num\" id=\"r-out\"></span></div>\n      <div class=\"row total\"><span id=\"r-left-label\">Left over</span><span class=\"num\" id=\"r-left\"></span></div>\n      <div class=\"bars\" id=\"bars\"></div>\n      <div class=\"note-line\" id=\"top3\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my budget (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. The 50/30/20 marks are a common guide, not a rule.</p>\n    </div>\n  </aside>\n</div>\n";
+host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Money coming in</h2>\n      <p class=\"hint\">Take-home pay (after tax), benefits, child support, side income. Example numbers are filled in.</p>\n      <div class=\"grid-rows\" id=\"incomes\"></div>\n      <button class=\"add\" type=\"button\" data-add=\"income\">+ Add income</button>\n      <div id=\"groups\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your month</span><span data-today></span></div>\n      <div class=\"row\"><span>Coming in</span><span class=\"num\" id=\"r-in\"></span></div>\n      <div class=\"row\"><span>Going out</span><span class=\"num\" id=\"r-out\"></span></div>\n      <div class=\"row total\"><span id=\"r-left-label\">Left over</span><span class=\"num\" id=\"r-left\"></span></div>\n      <div class=\"bars\" id=\"bars\"></div>\n      <div class=\"note-line\" id=\"top3\"></div>\n      <div id=\"help\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my budget (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. The 50/30/20 marks are a common guide, not a rule.</p>\n    </div>\n  </aside>\n</div>\n";
 })();
 // Shared helpers for every tool. Runs in the browser only; nothing is sent or saved.
 (function (root) {
@@ -90,6 +90,16 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     });
     draw();
     return { draw: draw };
+  };
+  // Free-help line shown inside a result when the numbers look hard (Reviewer, 29 Nov: crisis links first).
+  PT.help = function (kind) {
+    var L = {
+      cash: 'Can&rsquo;t cover it? <a href="https://www.211.org/">211</a> can point you to local help with food, rent and bills. Many utilities and lenders will move a due date if you call before it&rsquo;s late.',
+      debt: 'Behind or stuck? <a href="https://www.nfcc.org/">A nonprofit credit counselor</a> can help for free or low cost. Be wary of anyone who charges up front to &ldquo;settle&rdquo; debt.',
+      card: 'You can ask your card company for a lower rate or a hardship plan. <a href="https://www.nfcc.org/">A nonprofit credit counselor</a> can also help for free or low cost.',
+      rent: 'Rent this high for your pay is hard to keep up with. <a href="https://www.211.org/">211</a> can connect you with local rental help.'
+    };
+    return '<p class="help-in">' + L[kind] + "</p>";
   };
   PT.pct = function (n, d) { return (Math.round(n * (d == null ? 1 : Math.pow(10, d))) / (d == null ? 1 : Math.pow(10, d))).toFixed(d == null ? 0 : d) + "%"; };
   PT.daysUntil = function (iso) { if (!iso) return null; var p = iso.split("-"), t = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((t - n) / 864e5); };
@@ -206,6 +216,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("r-left-label").textContent = s.left >= 0 ? "Left over" : "Short by";
     $("r-left").textContent = PT.money(Math.abs(s.left));
     $("r-left").className = "num " + (s.left >= 0 ? "good" : "short");
+    $("help").innerHTML = s.left < 0 ? PT.help("cash") : "";
     // Savings is a floor, not a ceiling, so it is never shown red for being "over".
     $("bars").innerHTML = bar("Needs", s.groups.needs, s.groupPct.needs, 50) + bar("Wants", s.groups.wants, s.groupPct.wants, 30) +
       bar("Savings", s.groups.savings, s.groupPct.savings, 100) + '<div class="note-line">Black marks: the 50% and 30% guide.</div>';
