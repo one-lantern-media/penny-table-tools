@@ -161,6 +161,27 @@
 .pt-tool .warn{background:var(--red-tint);color:var(--red);border-radius:10px;padding:12px 14px;font-weight:600;font-size:15px;margin-top:12px}
 .pt-tool .next{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
 .pt-tool .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pt-tool .row-btns{white-space:nowrap}
+.pt-tool .mv{display:none;background:none;border:1.5px solid var(--rule);border-radius:7px;color:var(--ink);font-size:15px;line-height:1;padding:6px 8px;margin-right:3px;cursor:pointer}
+.pt-tool .mv[disabled]{opacity:.35;cursor:default}
+.pt-tool table.debts.custom .mv{display:inline-block}
+.pt-tool .file-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pt-tool .btn.small{padding:9px 13px;font-size:14px}
+.pt-tool .file-btn{position:relative;overflow:hidden;cursor:pointer}
+.pt-tool .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.pt-tool .file-btn:focus-within{outline:3px solid var(--pen);outline-offset:2px}
+.pt-tool .extra-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(150px,1.4fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.pt-tool .extra-row select{font:500 15px var(--body);padding:11px 10px;border:1.5px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);width:100%}
+.pt-tool .steps{margin:12px 0 0;padding-left:22px;font-size:15px;color:var(--ink)}
+.pt-tool .steps li{margin:0 0 8px}
+.pt-tool .layout>*{min-width:0}
+.pt-tool .sched-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt-tool .sched td.hot{color:var(--pen);font-weight:700;background:rgba(39,71,176,.07)}
+.pt-tool .sched th{white-space:nowrap}
+.pt-tool .tag-x{font:600 11px var(--body);color:var(--kraft-dark);background:var(--kraft-light);border-radius:99px;padding:2px 6px;white-space:nowrap}
+.pt-tool .progress{margin:10px 0 4px}
+.pt-tool .progress .bar{height:9px;border-radius:99px;background:var(--rule);overflow:hidden;margin-top:6px}
+.pt-tool .progress .bar i{display:block;height:100%;background:var(--pen)}
 @media (max-width:960px){.pt-tool .hero .wrap,.pt-tool .layout,.pt-tool .split{grid-template-columns:1fr}
 .pt-tool .envelopes{grid-template-columns:repeat(2,1fr)}
 .pt-tool .tools,.pt-tool .three,.pt-tool .next{grid-template-columns:1fr}
@@ -174,9 +195,13 @@
 .pt-tool table.debts tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px;margin-bottom:10px}
 .pt-tool table.debts td:first-child{grid-column:1/-1}
 .pt-tool table.debts td[data-label]:before{content:attr(data-label);display:block;font:600 12px/1.4 var(--body);color:var(--ink-2);margin-bottom:2px}
-.pt-tool table.debts td:last-child{align-self:end}}
+.pt-tool table.debts td:last-child{align-self:end}
+.pt-tool table.debts.custom td.row-btns{grid-column:1/-1;justify-self:end;margin-top:-4px}
+.pt-tool .extra-row{grid-template-columns:1fr auto}
+.pt-tool .extra-row select{grid-column:1/2}}
 @media (prefers-reduced-motion:reduce){.pt-tool,.pt-tool *{transition:none!important}}
-@media print{.pt-tool .top,.pt-tool .crumbs,.pt-tool .badges,.pt-tool .panel.inputs,.pt-tool .actions,.pt-tool details.how,.pt-tool .next-wrap,.pt-tool footer,.pt-tool .mock-flag{display:none!important}
+@media print{.pt-tool .top,.pt-tool .crumbs,.pt-tool .badges,.pt-tool .panel.inputs,.pt-tool .actions,.pt-tool details.how,.pt-tool .next-wrap,.pt-tool footer,.pt-tool .mock-flag,.pt-tool #sched-more{display:none!important}
+.pt-tool .sched-wrap{overflow:visible}
 .pt-tool{background:#fff}
 .pt-tool .layout{grid-template-columns:1fr}
 .pt-tool .receipt{box-shadow:none;-webkit-mask:none;mask:none;border:1px solid #999}}
