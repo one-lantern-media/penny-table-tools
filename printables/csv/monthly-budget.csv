@@ -1,4 +1,4 @@
-type,item,group,planned_monthly,actual_monthly
+﻿type,item,group,planned_monthly,actual_monthly
 income,Paycheck,,,
 spending,Rent or mortgage,needs,,
 spending,Utilities,needs,,
