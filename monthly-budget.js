@@ -4,7 +4,7 @@ var host = document.querySelector('[data-tool="monthly-budget"]');
 if (!host || host.getAttribute('data-pt-ready')) return;
 host.setAttribute('data-pt-ready', '1');
 host.classList.add('pt-tool');
-host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Money coming in</h2>\n      <p class=\"hint\">Take-home pay (after tax), benefits, child support, side income. Example numbers are filled in.</p>\n      <div class=\"grid-rows\" id=\"incomes\"></div>\n      <button class=\"add\" type=\"button\" data-add=\"income\">+ Add income</button>\n      <div id=\"groups\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your month</span><span data-today></span></div>\n      <div class=\"row\"><span>Coming in</span><span class=\"num\" id=\"r-in\"></span></div>\n      <div class=\"row\"><span>Going out</span><span class=\"num\" id=\"r-out\"></span></div>\n      <div class=\"row total\"><span id=\"r-left-label\">Left over</span><span class=\"num\" id=\"r-left\"></span></div>\n      <div class=\"bars\" id=\"bars\"></div>\n      <div class=\"note-line\" id=\"top3\"></div>\n      <div id=\"help\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my budget (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. The 50/30/20 marks are a common guide, not a rule.</p>\n    </div>\n  </aside>\n</div>\n";
+host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Money coming in</h2>\n      <p class=\"hint\">Take-home pay (after tax) for everyone in the household who shares the costs, plus benefits, child support and side income. Add each one on its own line. Example numbers are filled in.</p>\n      <div class=\"grid-rows\" id=\"incomes\"></div>\n      <button class=\"add\" type=\"button\" data-add=\"income\">+ Add income (another earner, benefits, side work)</button>\n      <div id=\"groups\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your month</span><span data-today></span></div>\n      <div class=\"row\"><span>Coming in</span><span class=\"num\" id=\"r-in\"></span></div>\n      <div class=\"row\"><span>Going out</span><span class=\"num\" id=\"r-out\"></span></div>\n      <div class=\"row total\"><span id=\"r-left-label\">Left over</span><span class=\"num\" id=\"r-left\"></span></div>\n      <div class=\"fld split-pick\"><label for=\"split\">Compare with</label><select id=\"split\"><option value=\"50-30-20\">50/30/20: needs, wants, savings</option><option value=\"70-20-10\">70/20/10: spending, savings, extra debt</option><option value=\"60-40\">60/40: needs, everything else</option><option value=\"own\">My own split</option></select></div>\n      <div class=\"split-own\" id=\"own\" hidden><div class=\"fld\"><label for=\"own-n\">Needs %</label><input id=\"own-n\" inputmode=\"decimal\" value=\"55\"></div><div class=\"fld\"><label for=\"own-w\">Wants %</label><input id=\"own-w\" inputmode=\"decimal\" value=\"25\"></div><div class=\"fld\"><label for=\"own-s\">Savings %</label><input id=\"own-s\" inputmode=\"decimal\" value=\"20\"></div></div>\n      <div class=\"bars\" id=\"bars\"></div>\n      <div class=\"note-line\" id=\"top3\"></div>\n      <div id=\"help\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my budget (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. The split marks are common guides, not rules.</p>\n    </div>\n  </aside>\n</div>\n";
 })();
 // Shared helpers for every tool. Runs in the browser only; nothing is sent or saved.
 (function (root) {
@@ -141,8 +141,28 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
       rows: rows, top: top
     };
   }
+  // Rules of thumb to compare a month with (Phase B split chooser). Each bucket adds up one or more groups.
+  // "cap": a share to stay under (shown red when over). "floor": a share to reach (never red). "share": a reference only.
+  // The "savings" group also holds extra payments on debt, so 70/20/10's 20% + 10% is one 30% bucket here.
+  var SPLITS = {
+    "50-30-20": [{ label: "Needs", groups: ["needs"], pct: 50, kind: "cap" }, { label: "Wants", groups: ["wants"], pct: 30, kind: "cap" }, { label: "Savings", groups: ["savings"], pct: 20, kind: "floor" }],
+    "70-20-10": [{ label: "Spending (needs and wants)", groups: ["needs", "wants"], pct: 70, kind: "cap" }, { label: "Savings and extra debt payments", groups: ["savings"], pct: 30, kind: "floor" }],
+    "60-40": [{ label: "Needs and fixed bills", groups: ["needs"], pct: 60, kind: "cap" }, { label: "Wants and savings", groups: ["wants", "savings"], pct: 40, kind: "share" }]
+  };
+  function custom(needs, wants, savings) {
+    return [{ label: "Needs", groups: ["needs"], pct: +needs || 0, kind: "cap" }, { label: "Wants", groups: ["wants"], pct: +wants || 0, kind: "cap" }, { label: "Savings", groups: ["savings"], pct: +savings || 0, kind: "floor" }];
+  }
+  function compareSplit(summary, split) {
+    var buckets = typeof split === "string" ? SPLITS[split] : split;
+    return buckets.map(function (b) {
+      var amt = b.groups.reduce(function (s, g) { return s + (summary.groups[g] || 0); }, 0), p = summary.income > 0 ? amt / summary.income * 100 : 0;
+      return { label: b.label, amount: Math.round(amt * 100) / 100, pct: Math.round(p * 10) / 10, target: b.pct, targetAmount: Math.round(summary.income * b.pct) / 100, kind: b.kind,
+        over: b.kind === "cap" && p > b.pct + 1e-9, under: b.kind === "floor" && p < b.pct - 1e-9 };
+    });
+  }
   root.PT = root.PT || {};
-  root.PT.budget = { toMonthly: toMonthly, summarize: summarize, PER_MONTH: PER_MONTH };
+  root.PT.budget = { toMonthly: toMonthly, summarize: summarize, PER_MONTH: PER_MONTH, SPLITS: SPLITS, custom: custom, compareSplit: compareSplit,
+    splitCheck: function (incomes, lines, split) { return compareSplit(summarize(incomes, lines), split); } };
 })(typeof window !== "undefined" ? window : globalThis);
 
 PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(function (e) { e.textContent = PT.today(); });
@@ -204,11 +224,19 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
       var row = e.target.closest(".line"); (row.dataset.kind === "income" ? incomes : lines).splice(+row.dataset.i, 1); draw(); calc();
     }
   });
-  function bar(label, value, pctOfIncome, guidePct) {
-    var w = Math.min(100, pctOfIncome), over = pctOfIncome > guidePct;
-    return '<div class="bar"><div class="lbl"><span>' + label + '</span><span class="num">' + PT.money(value) + " · " + Math.round(pctOfIncome) + "%</span></div>" +
-      '<div class="track"><span class="fill' + (over ? " over" : "") + '" style="width:' + w + '%"></span>' + (guidePct < 100 ? '<span class="mark" style="left:' + guidePct + '%" title="' + guidePct + '% guide"></span>' : '') + '</div></div>';
+  function bar(b) {
+    var w = Math.min(100, b.pct), over = b.over;
+    return '<div class="bar"><div class="lbl"><span>' + b.label + '</span><span class="num">' + PT.money(b.amount) + " · " + Math.round(b.pct) + "%</span></div>" +
+      '<div class="track"><span class="fill' + (over ? " over" : "") + '" style="width:' + w + '%"></span>' + (b.target > 0 && b.target < 100 ? '<span class="mark" style="left:' + b.target + '%" title="' + b.target + '% guide"></span>' : "") + "</div></div>";
   }
+  var NOTE = { "50-30-20": "Black marks: the 50% and 30% guide, and 20% for savings.", "70-20-10": "Black marks: about 70% for everything you spend, and 30% for savings and extra debt payments (20% + 10%).",
+    "60-40": "Black marks: about 60% for needs and fixed bills; the other 40% is shared between wants and savings." };
+  function split() {
+    var v = $("split").value; $("own").hidden = v !== "own";
+    if (v !== "own") return v;
+    return PT.budget.custom(PT.num($("own-n").value), PT.num($("own-w").value), PT.num($("own-s").value));
+  }
+  $("split").addEventListener("change", calc); $("own").addEventListener("input", calc);
   function calc() {
     var s = PT.budget.summarize(incomes, lines); last = s;
     $("r-in").textContent = PT.money(s.income);
@@ -217,9 +245,10 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("r-left").textContent = PT.money(Math.abs(s.left));
     $("r-left").className = "num " + (s.left >= 0 ? "good" : "short");
     $("help").innerHTML = s.left < 0 ? PT.help("cash") : "";
-    // Savings is a floor, not a ceiling, so it is never shown red for being "over".
-    $("bars").innerHTML = bar("Needs", s.groups.needs, s.groupPct.needs, 50) + bar("Wants", s.groups.wants, s.groupPct.wants, 30) +
-      bar("Savings", s.groups.savings, s.groupPct.savings, 100) + '<div class="note-line">Black marks: the 50% and 30% guide.</div>';
+    // Savings is a floor, not a ceiling, so it is never shown red for being "over" (PT.budget.compareSplit).
+    var sp = split(), v = $("split").value, cmp = PT.budget.compareSplit(s, sp), own = v === "own" ? sp.reduce(function (a, b) { return a + b.pct; }, 0) : 100;
+    $("bars").innerHTML = cmp.map(bar).join("") + '<div class="note-line">' + (v === "own" ? "Black marks: your own split." + (Math.abs(own - 100) > 0.01 ? " Your split adds up to " + own + "%, not 100%." : "") : NOTE[v]) + "</div>";
+    last.split = cmp;
     $("top3").innerHTML = s.top.length ? "Biggest three: " + s.top.map(function (t) { return PT.esc(t.name) + " (" + PT.money(t.monthly) + ")"; }).join(", ") + "." : "";
   }
   $("csv").onclick = function () {
@@ -228,6 +257,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     incomes.forEach(function (l) { rows.push(["income", l.name, "", PT.budget.toMonthly(l.amount, l.freq).toFixed(2), ""]); });
     last.rows.forEach(function (r) { rows.push(["spending", r.name, r.group, r.monthly.toFixed(2), r.pct.toFixed(1)]); });
     rows.push(["total", "Left over (negative = short)", "", last.left.toFixed(2), ""]);
+    if (last.split) last.split.forEach(function (b) { rows.push(["split", b.label, "guide " + b.target + "%", b.amount.toFixed(2), b.pct.toFixed(1)]); });
     PT.csv("monthly-budget.csv", rows);
   };
   draw(); calc();

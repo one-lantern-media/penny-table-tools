@@ -4,7 +4,7 @@ var host = document.querySelector('[data-tool="take-home-pay"]');
 if (!host || host.getAttribute('data-pt-ready')) return;
 host.setAttribute('data-pt-ready', '1');
 host.classList.add('pt-tool');
-host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your pay</h2>\n      <p class=\"hint\">Example numbers are filled in. Your pay stub shows your pay before tax and your deductions.</p>\n      <div class=\"fields2\">\n        <div class=\"fld\"><label for=\"gross\">Pay before tax, each paycheck</label><div class=\"money\"><span>$</span><input id=\"gross\" inputmode=\"decimal\" value=\"1850\"></div></div>\n        <div class=\"fld\"><label for=\"per\">How often you&rsquo;re paid</label><select id=\"per\"><option value=\"52\">Every week</option><option value=\"26\" selected>Every 2 weeks</option><option value=\"24\">Twice a month</option><option value=\"12\">Once a month</option></select></div>\n        <div class=\"fld\"><label for=\"filing\">Filing status on your W-4</label><select id=\"filing\"><option value=\"single\">Single or married filing separately</option><option value=\"mfj\">Married filing jointly</option><option value=\"hoh\">Head of household</option></select></div>\n        <div class=\"fld\"><label for=\"state\">State you work in</label><select id=\"state\"></select></div>\n      </div>\n      <details class=\"how\" style=\"margin-top:20px\">\n        <summary>Deductions and W-4 details (optional)</summary>\n        <div class=\"fields2\">\n          <div class=\"fld\"><label for=\"retire\">Pre-tax retirement, each paycheck</label><div class=\"money\"><span>$</span><input id=\"retire\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"health\">Pre-tax health and benefits, each paycheck</label><div class=\"money\"><span>$</span><input id=\"health\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"credits\">W-4 Step 3 total (dependents), per year</label><div class=\"money\"><span>$</span><input id=\"credits\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"extra\">W-4 Step 4(c) extra withholding, each paycheck</label><div class=\"money\"><span>$</span><input id=\"extra\" inputmode=\"decimal\" value=\"0\"></div></div>\n        </div>\n      </details>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your paycheck</span><span>2026</span></div>\n      <div class=\"sub\">Take-home, each paycheck</div>\n      <div class=\"big-date\" id=\"net\">&ndash;</div>\n      <div class=\"sub\" id=\"net-2\"></div>\n      <div class=\"row\"><span>Pay before tax</span><span class=\"num\" id=\"r-gross\"></span></div>\n      <div class=\"row\"><span>Federal income tax</span><span class=\"num\" id=\"r-fed\"></span></div>\n      <div class=\"row\"><span>Social Security</span><span class=\"num\" id=\"r-ss\"></span></div>\n      <div class=\"row\"><span>Medicare</span><span class=\"num\" id=\"r-med\"></span></div>\n      <div class=\"row\"><span id=\"r-state-label\">State income tax</span><span class=\"num\" id=\"r-state\"></span></div>\n      <div class=\"row\" id=\"row-ded\"><span>Pre-tax deductions</span><span class=\"num\" id=\"r-ded\"></span></div>\n      <div class=\"row total\"><span>Take-home</span><span class=\"num good\" id=\"r-net\"></span></div>\n      <div class=\"note-line\" id=\"note\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my paycheck (PDF)</button>\n      </div>\n      <p class=\"not-advice\">An estimate for education, not tax advice. Your employer&rsquo;s payroll figures are the real ones.</p>\n    </div>\n  </aside>\n</div>\n";
+host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your pay</h2>\n      <p class=\"hint\">Example numbers are filled in. Your pay stub shows your pay before tax and your deductions.</p>\n      <label for=\"by-hour\" class=\"seg-note\" style=\"display:flex;gap:8px;align-items:center;margin:0 0 12px\"><input type=\"checkbox\" id=\"by-hour\"> I&rsquo;m paid by the hour</label>\n      <div class=\"fields2\" id=\"hour-box\" hidden>\n        <div class=\"fld\"><label for=\"rate\">Pay per hour</label><div class=\"money\"><span>$</span><input id=\"rate\" inputmode=\"decimal\" value=\"18\"></div></div>\n        <div class=\"fld\"><label for=\"hours\">Regular hours a week</label><input id=\"hours\" inputmode=\"decimal\" value=\"40\"></div>\n        <div class=\"fld\"><label for=\"ot\">Overtime hours a week (paid at 1.5x)</label><input id=\"ot\" inputmode=\"decimal\" value=\"0\"></div>\n      </div>\n      <div class=\"fields2\">\n        <div class=\"fld\"><label for=\"gross\">Pay before tax, each paycheck</label><div class=\"money\"><span>$</span><input id=\"gross\" inputmode=\"decimal\" value=\"1850\"></div></div>\n        <div class=\"fld\"><label for=\"per\">How often you&rsquo;re paid</label><select id=\"per\"><option value=\"52\">Every week</option><option value=\"26\" selected>Every 2 weeks</option><option value=\"24\">Twice a month</option><option value=\"12\">Once a month</option></select></div>\n        <div class=\"fld\"><label for=\"filing\">Filing status on your W-4</label><select id=\"filing\"><option value=\"single\">Single or married filing separately</option><option value=\"mfj\">Married filing jointly</option><option value=\"hoh\">Head of household</option></select></div>\n        <div class=\"fld\"><label for=\"state\">State you work in</label><select id=\"state\"></select></div>\n      </div>\n      <details class=\"how\" style=\"margin-top:20px\">\n        <summary>Deductions and W-4 details (optional)</summary>\n        <div class=\"fields2\">\n          <div class=\"fld\"><label for=\"retire\">Pre-tax retirement, each paycheck</label><div class=\"money\"><span>$</span><input id=\"retire\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"health\">Pre-tax health and benefits, each paycheck</label><div class=\"money\"><span>$</span><input id=\"health\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"credits\">W-4 Step 3 total (dependents), per year</label><div class=\"money\"><span>$</span><input id=\"credits\" inputmode=\"decimal\" value=\"0\"></div></div>\n          <div class=\"fld\"><label for=\"extra\">W-4 Step 4(c) extra withholding, each paycheck</label><div class=\"money\"><span>$</span><input id=\"extra\" inputmode=\"decimal\" value=\"0\"></div></div>\n        </div>\n      </details>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Your paycheck</span><span>2026</span></div>\n      <div class=\"sub\">Take-home, each paycheck</div>\n      <div class=\"big-date\" id=\"net\">&ndash;</div>\n      <div class=\"sub\" id=\"net-2\"></div>\n      <div class=\"row\"><span>Pay before tax</span><span class=\"num\" id=\"r-gross\"></span></div>\n      <div class=\"row\"><span>Federal income tax</span><span class=\"num\" id=\"r-fed\"></span></div>\n      <div class=\"row\"><span>Social Security</span><span class=\"num\" id=\"r-ss\"></span></div>\n      <div class=\"row\"><span>Medicare</span><span class=\"num\" id=\"r-med\"></span></div>\n      <div class=\"row\"><span id=\"r-state-label\">State income tax</span><span class=\"num\" id=\"r-state\"></span></div>\n      <div class=\"row\" id=\"row-ded\"><span>Pre-tax deductions</span><span class=\"num\" id=\"r-ded\"></span></div>\n      <div class=\"row total\"><span>Take-home</span><span class=\"num good\" id=\"r-net\"></span></div>\n      <div class=\"note-line\" id=\"note\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my paycheck (PDF)</button>\n      </div>\n      <p class=\"not-advice\">An estimate for education, not tax advice. Your employer&rsquo;s payroll figures are the real ones.</p>\n    </div>\n  </aside>\n</div>\n";
 })();
 // Shared helpers for every tool. Runs in the browser only; nothing is sent or saved.
 (function (root) {
@@ -216,6 +216,40 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
   root.PT.paycheck = { estimate: estimate, federalAnnual: federalAnnual, stateAnnual: stateAnnual, STATES: STATES, FED: FED };
 })(typeof window !== "undefined" ? window : globalThis);
 
+// Hourly to salary, both ways. Runs in the browser only. All amounts are before tax.
+(function (root) {
+  var r2 = function (v) { return Math.round(v * 100) / 100; };
+  // rate: $ an hour; hours: a week; weeks: paid weeks a year (52 minus unpaid weeks off; paid holidays and paid time off count as paid weeks).
+  function fromHourly(o) {
+    var rate = Math.max(0, +o.rate || 0), hours = Math.max(0, +o.hours || 0), weeks = Math.min(52, Math.max(0, o.weeks == null ? 52 : +o.weeks));
+    var weekly = rate * hours, yearly = weekly * weeks;
+    return { hourly: r2(rate), weekly: r2(weekly), biweekly: r2(yearly / 26), semimonthly: r2(yearly / 24), monthly: r2(yearly / 12), yearly: r2(yearly), daily: r2(hours ? weekly / 5 : 0) };
+  }
+  function fromYearly(o) {
+    var yearly = Math.max(0, +o.yearly || 0), hours = Math.max(0, +o.hours || 0), weeks = Math.min(52, Math.max(0, o.weeks == null ? 52 : +o.weeks));
+    var rate = hours > 0 && weeks > 0 ? yearly / (hours * weeks) : 0;
+    return fromHourly({ rate: rate, hours: hours, weeks: weeks });
+  }
+  // "True hourly rate": pay minus what getting to work costs, over work hours plus commute hours.
+  function trueRate(o) {
+    var p = fromHourly(o), weeks = o.weeks == null ? 52 : +o.weeks;
+    var hoursY = (+o.hours || 0) * weeks, commuteHoursY = Math.max(0, +o.commuteHours || 0) * weeks, costY = Math.max(0, +o.commuteCost || 0) * weeks;
+    var t = hoursY + commuteHoursY > 0 ? (p.yearly - costY) / (hoursY + commuteHoursY) : 0;
+    return { trueHourly: r2(t), yearlyAfterCommute: r2(p.yearly - costY), commuteCostYearly: r2(costY), commuteHoursYearly: commuteHoursY };
+  }
+  // Gross pay per paycheck for an hourly worker: regular hours plus overtime at time and a half (federal FLSA rule), averaged per check.
+  function perCheck(o) {
+    var rate = Math.max(0, +o.rate || 0), weekly = rate * Math.max(0, +o.hours || 0) + rate * 1.5 * Math.max(0, +o.otHours || 0);
+    return r2(weekly * 52 / (+o.perYear || 26));
+  }
+  function table(from, to, hours) {
+    var out = []; for (var r = from; r <= to; r++) out.push(fromHourly({ rate: r, hours: hours || 40, weeks: 52 }));
+    return out;
+  }
+  root.PT = root.PT || {};
+  root.PT.hourly = { fromHourly: fromHourly, fromYearly: fromYearly, trueRate: trueRate, perCheck: perCheck, table: table };
+})(typeof window !== "undefined" ? window : globalThis);
+
 PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(function (e) { e.textContent = PT.today(); });
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -224,6 +258,8 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
   document.querySelector(".inputs").addEventListener("input", calc);
   document.querySelector(".inputs").addEventListener("change", calc);
   function calc() {
+    var hourly = $("by-hour").checked; $("hour-box").hidden = !hourly; $("gross").readOnly = hourly;
+    if (hourly) $("gross").value = PT.hourly.perCheck({ rate: PT.num($("rate").value), hours: PT.num($("hours").value), otHours: PT.num($("ot").value), perYear: +$("per").value }).toFixed(2);
     var per = +$("per").value, e = PT.paycheck.estimate({ gross: PT.num($("gross").value), perYear: per, filing: $("filing").value, state: $("state").value,
       retire: PT.num($("retire").value), health: PT.num($("health").value), credits: PT.num($("credits").value), extra: PT.num($("extra").value) });
     var m = function (v) { return PT.money(v, true); };
@@ -234,6 +270,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("r-state-label").textContent = S[$("state").value].name + " income tax";
     var ded = e.retire + e.health; $("row-ded").style.display = ded ? "" : "none"; $("r-ded").textContent = "-" + m(ded); $("r-net").textContent = m(e.net);
     var notes = [];
+    if (hourly) notes.push("Pay each paycheck = (pay per hour &times; regular hours + 1.5 &times; pay per hour &times; overtime hours) &times; 52 weeks, divided by your paychecks a year. Weeks with different hours will differ.");
     if (e.noStateTax) notes.push(S[$("state").value].name + " has no state tax on wages.");
     if (e.local) notes.push("Some cities or counties in " + S[$("state").value].name + " add a local income tax, which isn&rsquo;t included.");
     if ($("state").value === "SC") notes.push("South Carolina&rsquo;s top rate was scheduled to change in mid-2026; this uses the rate listed for January 1, 2026.");

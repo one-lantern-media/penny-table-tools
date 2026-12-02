@@ -129,6 +129,11 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     var groups = valid.reduce(function (g, r) { g[r.group] = 1; return g; }, {});
     var mixed = Object.keys(groups).length > 1;
     var best = mixed || !valid.length ? null : valid.reduce(function (a, b) { return b.per < a.per ? b : a; });
+    // Metric views of the same unit price (Phase B): per 100 g and per kg for weight, per 100 ml and per liter for liquid.
+    valid.forEach(function (r) {
+      if (r.group === "weight") r.metric = { per100g: r.per * 100 / 28.349523125, perKg: r.per * 1000 / 28.349523125 };
+      else if (r.group === "volume") r.metric = { per100ml: r.per * 100 / 29.5735295625, perL: r.per * 1000 / 29.5735295625 };
+    });
     valid.forEach(function (r) { r.pctMore = best ? (r.per / best.per - 1) * 100 : null; r.best = best && r.i === best.i; });
     var biggest = valid.length ? valid.reduce(function (a, b) { return b.total > a.total ? b : a; }) : null;
     return { rows: rows, best: best, mixed: mixed, bigNotCheaper: !!(best && biggest && valid.length > 1 && biggest.i !== best.i && biggest.per > best.per * 1.005) };
@@ -150,6 +155,10 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     { k: "unit", label: "Unit", type: "select", options: UNITS }, { k: "packs", label: "How many", type: "num" }],
     { cls: "c6", addLabel: "+ Add another size or brand", onChange: calc, blank: function () { return items.length >= 6 ? null : { label: "Option " + (items.length + 1), price: 0, size: 0, unit: items[0] ? items[0].unit : "oz", packs: 1 }; } });
   function per(v, base) { return (v < 1 ? "$" + v.toFixed(3) : PT.money(v, true)) + " per " + base; }
+  function metric(r) {  // the same price in metric, as shelf tags often show it (Phase B)
+    if (!r.metric) return "";
+    return r.metric.perKg !== undefined ? " · " + per(r.metric.per100g, "100 g") + ", " + per(r.metric.perKg, "kg") : " · " + per(r.metric.per100ml, "100 ml") + ", " + per(r.metric.perL, "liter");
+  }
   function calc() {
     var c = PT.unit.compare(items);
     if (c.mixed) { $("best").textContent = "Can\u2019t compare"; $("best-sub").textContent = "Weight, liquid and counts can't be compared with each other."; }
@@ -158,7 +167,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("list").innerHTML = c.rows.map(function (r) {
       var name = PT.esc(r.label || "Option " + (r.i + 1));
       if (r.per === null) return '<div class="row"><span>' + name + '</span><span class="num">&ndash;</span></div>';
-      return '<div class="row' + (r.best ? " total" : "") + '"><span>' + name + "<br><small>" + per(r.per, r.base) + '</small></span><span class="num' + (r.best ? " good" : "") + '">' +
+      return '<div class="row' + (r.best ? " total" : "") + '"><span>' + name + "<br><small>" + per(r.per, r.base) + metric(r) + '</small></span><span class="num' + (r.best ? " good" : "") + '">' +
         (r.best ? "cheapest" : r.pctMore === null ? "" : "+" + r.pctMore.toFixed(0) + "%") + "</span></div>";
     }).join("");
     $("warn").innerHTML = c.bigNotCheaper ? '<div class="warn">The biggest size isn&rsquo;t the cheapest per unit here.</div>' :

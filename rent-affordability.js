@@ -4,7 +4,7 @@ var host = document.querySelector('[data-tool="rent-affordability"]');
 if (!host || host.getAttribute('data-pt-ready')) return;
 host.setAttribute('data-pt-ready', '1');
 host.classList.add('pt-tool');
-host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your pay and costs</h2>\n      <p class=\"hint\">Monthly amounts. Example numbers are filled in.</p>\n      <div class=\"fields2\">\n        <div class=\"fld\"><label for=\"gross\">Pay before tax, per month</label><div class=\"money\"><span>$</span><input id=\"gross\" inputmode=\"decimal\" value=\"4200\"></div></div>\n        <div class=\"fld\"><label for=\"net\">Take-home pay, per month</label><div class=\"money\"><span>$</span><input id=\"net\" inputmode=\"decimal\" value=\"3350\"></div></div>\n      </div>\n      <div class=\"fld\"><label for=\"other\">Other needs per month (utilities, food, transportation, insurance, minimum debt payments)</label><div class=\"money\" style=\"max-width:260px\"><span>$</span><input id=\"other\" inputmode=\"decimal\" value=\"780\"></div></div>\n      <h2 style=\"margin-top:26px;font-size:22px\">Apartments you&rsquo;re looking at</h2>\n      <div class=\"grid-rows\" id=\"apts\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Rent check</span><span data-today></span></div>\n      <div class=\"sub\">Rent that passes all three</div>\n      <div class=\"big-date\" id=\"low\">&ndash;</div>\n      <div class=\"sub\">a month or less</div>\n      <div class=\"row\"><span>30% of pay before tax</span><span class=\"num\" id=\"r30\"></span></div>\n      <div class=\"row\"><span>40x rule (landlords)</span><span class=\"num\" id=\"r40\"></span></div>\n      <div class=\"row\"><span>Your budget number</span><span class=\"num\" id=\"rb\"></span></div>\n      <div id=\"apt-out\"></div>\n      <div id=\"help\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my comparison (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. Landlords set their own income rules.</p>\n    </div>\n  </aside>\n</div>\n";
+host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your pay and costs</h2>\n      <p class=\"hint\">Monthly amounts. Example numbers are filled in.</p>\n      <div class=\"fields2\">\n        <div class=\"fld\"><label for=\"gross\">Pay before tax, per month</label><div class=\"money\"><span>$</span><input id=\"gross\" inputmode=\"decimal\" value=\"4200\"></div></div>\n        <div class=\"fld\"><label for=\"net\">Take-home pay, per month</label><div class=\"money\"><span>$</span><input id=\"net\" inputmode=\"decimal\" value=\"3350\"></div></div>\n      </div>\n      <div class=\"fld\"><label for=\"other\">Other needs per month (utilities, food, transportation, insurance, minimum debt payments)</label><div class=\"money\" style=\"max-width:260px\"><span>$</span><input id=\"other\" inputmode=\"decimal\" value=\"780\"></div></div>\n      <h2 style=\"margin-top:26px;font-size:22px\">Apartments you&rsquo;re looking at</h2>\n      <div class=\"grid-rows\" id=\"apts\"></div>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Rent check</span><span data-today></span></div>\n      <div class=\"sub\">Rent that passes all three</div>\n      <div class=\"big-date\" id=\"low\">&ndash;</div>\n      <div class=\"sub\">a month or less</div>\n      <div class=\"row\"><span>30% of pay before tax</span><span class=\"num\" id=\"rule-30\"></span></div>\n      <div class=\"row\"><span>40x rule (landlords)</span><span class=\"num\" id=\"rule-40x\"></span></div>\n      <div class=\"row\"><span>Your budget number</span><span class=\"num\" id=\"rb\"></span></div>\n      <div class=\"row\"><span>3x rule (some landlords)<br><small>monthly pay before tax &divide; 3</small></span><span class=\"num\" id=\"rule-3x\"></span></div>\n      <div class=\"row\"><span>2.5x rule (some landlords)<br><small>monthly pay before tax &divide; 2.5</small></span><span class=\"num\" id=\"rule-25x\"></span></div>\n      <p class=\"seg-note\">The amount at the top passes the 30% rule, the 40x rule and your budget number. The 3x and 2.5x rules are other income tests landlords may use instead of 40x.</p>\n      <div id=\"apt-out\"></div>\n      <div id=\"help\"></div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my comparison (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">For education, not financial advice. Landlords set their own income rules.</p>\n    </div>\n  </aside>\n</div>\n";
 })();
 // Shared helpers for every tool. Runs in the browser only; nothing is sent or saved.
 (function (root) {
@@ -119,6 +119,9 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     var r = {
       rule30: Math.round(gross * 0.30 * 100) / 100,
       rule40x: Math.round(gross * 12 / 40 * 100) / 100,
+      // Landlord income multiples (monthly pay before tax at least 2.5x or 3x the rent). Shown for reference; the headline still uses 30%, 40x and the budget.
+      rule3x: Math.round(gross / 3 * 100) / 100,
+      rule25x: Math.round(gross / 2.5 * 100) / 100,
       budget: Math.round(Math.max(0, net * 0.5 - other) * 100) / 100
     };
     r.low = Math.min(r.rule30, r.rule40x, net > 0 ? r.budget : Infinity);
@@ -126,6 +129,7 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
       r.share = gross > 0 ? o.rent / gross * 100 : null;
       r.burden = r.share === null ? null : r.share > 50 ? "severe" : r.share > 30 ? "burdened" : "ok";
       r.incomeFor40x = o.rent * 40;
+      r.incomeFor3x = o.rent * 3; r.incomeFor25x = o.rent * 2.5;
     }
     return r;
   }
@@ -145,7 +149,8 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     var g = PT.num($("gross").value), n = PT.num($("net").value), o = PT.num($("other").value);
     var r = PT.rent.calc({ grossMonthly: g, netMonthly: n, otherNeeds: o });
     $("low").textContent = PT.money(r.low === Infinity ? 0 : r.low);
-    $("r30").textContent = PT.money(r.rule30); $("r40").textContent = PT.money(r.rule40x); $("rb").textContent = n > 0 ? PT.money(r.budget) : "–";
+    $("rule-30").textContent = PT.money(r.rule30); $("rule-40x").textContent = PT.money(r.rule40x); $("rb").textContent = n > 0 ? PT.money(r.budget) : "–";
+    $("rule-3x").textContent = PT.money(r.rule3x); $("rule-25x").textContent = PT.money(r.rule25x);
     var rows = apts.map(function (a) {
       var total = (+a.rent || 0) + (+a.util || 0), c = PT.rent.calc({ grossMonthly: g, netMonthly: n, otherNeeds: o, rent: total });
       return { a: a, total: total, c: c, fits: total <= r.low + 0.005, landlord: g * 12 >= (+a.rent || 0) * 40 };
@@ -155,7 +160,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("apt-out").innerHTML = rows.length ? '<div class="row total"><span>Apartments</span><span></span></div>' + rows.map(function (x) {
       if (!(x.total > 0)) return "";
       return '<div class="row"><span>' + PT.esc(x.a.name) + "<br><small>" + PT.money(x.total) + " a month, " + (x.c.share === null ? "" : x.c.share.toFixed(0) + "% of pay before tax" + (x.c.burden === "ok" ? "" : " (" + LABEL[x.c.burden] + ")")) +
-        (x.landlord ? "" : "; below the 40x income line") + '</small></span><span class="num ' + (x.fits ? "good" : "short") + '">' + (x.fits ? "fits" : "over") + "</span></div>";
+        (x.landlord ? "" : "; below the 40x income line") + (g >= (+x.a.rent || 0) * 3 ? "" : g >= (+x.a.rent || 0) * 2.5 ? "; passes 2.5x but not 3x" : "; below the 2.5x and 3x lines") + '</small></span><span class="num ' + (x.fits ? "good" : "short") + '">' + (x.fits ? "fits" : "over") + "</span></div>";
     }).join("") : "";
   }
   $("csv").onclick = function () {
@@ -163,6 +168,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     var out = [["apartment", "rent", "utilities_on_top", "monthly_total", "percent_of_gross_pay", "income_landlord_wants_40x", "fits_all_three"]];
     last.rows.forEach(function (x) { out.push([x.a.name, (+x.a.rent || 0).toFixed(2), (+x.a.util || 0).toFixed(2), x.total.toFixed(2), x.c.share === null ? "" : x.c.share.toFixed(1), ((+x.a.rent || 0) * 40).toFixed(0), x.fits ? "yes" : "no"]); });
     out.push(["30% rule", "", "", last.r.rule30.toFixed(2), "", "", ""]); out.push(["40x rule", "", "", last.r.rule40x.toFixed(2), "", "", ""]); out.push(["Budget number", "", "", last.r.budget.toFixed(2), "", "", ""]);
+    out.push(["3x rule", "", "", last.r.rule3x.toFixed(2), "", "", ""]); out.push(["2.5x rule", "", "", last.r.rule25x.toFixed(2), "", "", ""]);
     PT.csv("apartments.csv", out);
   };
   calc();
