@@ -152,7 +152,7 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("share-out").innerHTML = people > 1 ? '<div class="row"><span>Your share, split ' + people + " ways</span><span class=\"num good\">" + m(r.perPerson.trip) + (mode === "commute" ? " a trip, " + PT.money(r.perPerson.year) + " a year" : "") + "</span></div>" : "";
     $("up-l").textContent = "If gas goes up 50¢ a gallon";
     $("r-up").textContent = mode === "commute" ? "+" + PT.money(r.up.extraYear) + " a year" : m(r.up.trip) + " a trip";
-    $("note").innerHTML = mode === "commute" && r.year > 0 ? 'Driving to work costs time and money. The <a href="/tools/hourly-to-salary/">hourly to salary calculator</a> can take the commute out of your pay and show your true hourly rate.' : "";
+    $("note").innerHTML = mode === "commute" && r.year > 0 ? 'Driving to work costs time and money. The <a href="/page/tools/hourly-to-salary">hourly to salary calculator</a> can take the commute out of your pay and show your true hourly rate.' : "";
   }
   $("csv").onclick = function () {
     if (!last) return;
