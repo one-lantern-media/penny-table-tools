@@ -308,3 +308,4 @@
 .pt-tool .split-pick{margin:16px 0 6px}
 .pt-tool .split-pick select{width:100%}
 .pt-tool .split-own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.pt-tool [hidden]{display:none!important}

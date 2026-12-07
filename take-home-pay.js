@@ -132,7 +132,7 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     SD: { name: "South Dakota", none: 1 }, TN: { name: "Tennessee", none: 1 }, TX: { name: "Texas", none: 1 }, WY: { name: "Wyoming", none: 1 },
     WA: { name: "Washington", none: 1 },
     AZ: Object.assign(F(2.5), { name: "Arizona", sd: [8350, 16700] }),
-    CO: Object.assign(F(4.4), { name: "Colorado", sd: [16100, 32200] }),
+    CO: Object.assign(F(4.4), { name: "Colorado", sd: [16100, 32200], wh: "co" }),
     GA: Object.assign(F(5.19), { name: "Georgia", sd: [12000, 24000] }),
     ID: Object.assign(F(5.3, 4811, 9622), { name: "Idaho", sd: [16100, 32200] }),
     IL: Object.assign(F(4.95), { name: "Illinois", pe: [2925, 5850] }),
@@ -213,6 +213,11 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     for (var i = 0; i < rows.length; i++) if (x > rows[i][0]) r = rows[i];
     return Math.max(0, r[2] + r[1] * (x - r[0]) - al * CA.allow) / n;
   }
+  // CO DR 1098 (2026 Colorado Withholding Worksheet for Employers, Nov 2025 calculator): (annual wages - allowance) x 4.4% / periods.
+  // Allowance with no DR 0004: $11,000 married filing jointly, $5,500 otherwise. FAMLI: employers may deduct up to 0.44% of wages
+  // (half the 0.88% 2026 premium), on wages up to the Social Security wage base.
+  var CO = { allow: [5500, 11000], rate: .044, famli: .0044 };
+  function coWithhold(wagesY, n, filing) { return Math.max(0, wagesY - CO.allow[filing === "mfj" ? 1 : 0]) * CO.rate / n; }
   function estimate(o) {
     var n = +o.perYear || 26, gross = Math.max(0, +o.gross || 0), filing = FED[o.filing] ? o.filing : "single";
     var retire = Math.max(0, +o.retire || 0), health = Math.max(0, +o.health || 0);
@@ -228,16 +233,21 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
       state = caWithhold(incomeWagesY / n, n, filing, o.allowances); st = { tax: state * n };
       sdi = (ficaWagesY / n) * CA.sdi;
     }
+    var famli = 0;
+    if (STATES[o.state] && STATES[o.state].wh === "co") {
+      state = coWithhold(incomeWagesY, n, filing); st = { tax: state * n };
+      famli = Math.min(ficaWagesY, SS_BASE) * CO.famli / n;
+    }
     var r2 = function (v) { return Math.round(v * 100) / 100; };
-    var net = gross - retire - health - fed - ss - med - state - sdi;
+    var net = gross - retire - health - fed - ss - med - state - sdi - famli;
     return {
-      gross: r2(gross), retire: r2(retire), health: r2(health), federal: r2(fed), socialSecurity: r2(ss), medicare: r2(med), state: r2(state), sdi: r2(sdi),
+      gross: r2(gross), retire: r2(retire), health: r2(health), federal: r2(fed), socialSecurity: r2(ss), medicare: r2(med), state: r2(state), sdi: r2(sdi), famli: r2(famli),
       net: r2(net), netYearly: r2(net * n), grossYearly: r2(gross * n), federalYearly: r2(fedY), stateYearly: r2(st.tax),
       adjustedAnnual: r2(adjusted), local: !!(STATES[o.state] && STATES[o.state].local), noStateTax: !!(STATES[o.state] && STATES[o.state].none), withholding: !!(STATES[o.state] && STATES[o.state].wh)
     };
   }
   root.PT = root.PT || {};
-  root.PT.paycheck = { estimate: estimate, federalAnnual: federalAnnual, stateAnnual: stateAnnual, caWithhold: caWithhold, CA: CA, STATES: STATES, FED: FED };
+  root.PT.paycheck = { estimate: estimate, federalAnnual: federalAnnual, stateAnnual: stateAnnual, caWithhold: caWithhold, CA: CA, coWithhold: coWithhold, CO: CO, STATES: STATES, FED: FED };
 })(typeof window !== "undefined" ? window : globalThis);
 
 // Hourly to salary, both ways. Runs in the browser only. All amounts are before tax.
@@ -287,6 +297,10 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
   var sdiRow = document.createElement("div"); sdiRow.className = "row"; sdiRow.id = "row-sdi";
   sdiRow.innerHTML = '<span>California SDI (disability and paid family leave)</span><span class="num" id="r-sdi"></span>';
   $("r-state").parentNode.parentNode.insertBefore(sdiRow, $("r-state").parentNode.nextSibling);
+  // CO FAMLI row, same pattern.
+  var famliRow = document.createElement("div"); famliRow.className = "row"; famliRow.id = "row-famli";
+  famliRow.innerHTML = '<span>Colorado FAMLI (paid family and medical leave)</span><span class="num" id="r-famli"></span>';
+  sdiRow.parentNode.insertBefore(famliRow, sdiRow.nextSibling);
   document.querySelector(".inputs").addEventListener("input", calc);
   document.querySelector(".inputs").addEventListener("change", calc);
   function calc() {
@@ -301,12 +315,14 @@ PT.bindPrint(); document.querySelectorAll('.pt-tool [data-today]').forEach(funct
     $("r-med").textContent = "-" + m(e.medicare); $("r-state").textContent = e.noStateTax ? "none" : "-" + m(e.state);
     $("r-state-label").textContent = S[$("state").value].name + " income tax";
     sdiRow.style.display = e.sdi ? "" : "none"; $("r-sdi").textContent = "-" + m(e.sdi);
+    famliRow.style.display = e.famli ? "" : "none"; $("r-famli").textContent = "-" + m(e.famli);
     var ded = e.retire + e.health; $("row-ded").style.display = ded ? "" : "none"; $("r-ded").textContent = "-" + m(ded); $("r-net").textContent = m(e.net);
     var notes = [];
     if (hourly) notes.push("Pay each paycheck = (pay per hour &times; regular hours + 1.5 &times; pay per hour &times; overtime hours) &times; 52 weeks, divided by your paychecks a year. Weeks with different hours will differ.");
     if (e.noStateTax) notes.push(S[$("state").value].name + " has no state tax on wages.");
     if (e.local) notes.push("Some cities or counties in " + S[$("state").value].name + " add a local income tax, which isn&rsquo;t included.");
     if ($("state").value === "CA") notes.push("California income tax follows the EDD&rsquo;s 2026 withholding method (Method B) with 1 allowance on your DE 4 (2 if married filing jointly). SDI is 1.3% of pay, with no cap.");
+    if ($("state").value === "CO") notes.push("Colorado income tax follows the state&rsquo;s 2026 withholding worksheet (DR 1098): 4.4% of your yearly pay after a $5,500 allowance ($11,000 if married filing jointly). FAMLI is the 0.44% of pay your employer may deduct for paid leave; if your employer pays it all, add it back.");
     if ($("state").value === "SC") notes.push("South Carolina&rsquo;s top rate was scheduled to change in mid-2026; this uses the rate listed for January 1, 2026.");
     $("note").innerHTML = notes.join(" ");
   }
