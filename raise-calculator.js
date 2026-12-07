@@ -115,6 +115,8 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
 // FICA: IRS Publication 15 (2026): Social Security 6.2% up to $184,500; Medicare 1.45%; Additional Medicare 0.9% over $200,000.
 // State: Tax Foundation, "2026 State Income Tax Rates and Brackets" (table as of Jan 1, 2026). An annual-tax estimate spread over the year,
 // not each state's own withholding formula. Head of household uses the single figures. Local taxes aren't included.
+// California is the exception: EDD "California Withholding Schedules for 2026", Method B (exact calculation, annual-period method),
+// edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf, read 7 Dec 2026. Plus CA SDI: 1.3%, no wage limit (EDD DE 44, 2026).
 (function (root) {
   var FED = {
     single: { adj: 8600, rows: [[0, 0, 0], [7500, 0, .10], [19900, 1240, .12], [57900, 5800, .22], [113200, 17966, .24], [209275, 41024, .32], [263725, 58448, .35], [648100, 192979.25, .37]] },
@@ -146,7 +148,7 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     UT: Object.assign(F(4.5), { name: "Utah", cr: [966, 1932] }),
     AL: { name: "Alabama", b: { s: [[0, 2], [500, 4], [3000, 5]], m: [[0, 2], [1000, 4], [6000, 5]] }, sd: [3000, 8500], pe: [1500, 3000], local: 1 },
     AR: { name: "Arkansas", b: { s: [[0, 2], [4600, 3.9]], m: [[0, 2], [4600, 3.9]] }, sd: [2470, 4940], cr: [29, 58] },
-    CA: { name: "California", b: { s: [[0, 1], [11079, 2], [26264, 4], [41452, 6], [57542, 8], [72724, 9.3], [371479, 10.3], [445771, 11.3], [742953, 12.3], [1000000, 13.3]], m: [[0, 1], [22158, 2], [52528, 4], [82904, 6], [115084, 8], [145448, 9.3], [742958, 10.3], [891542, 11.3], [1000000, 12.3], [1485906, 13.3]] }, sd: [5540, 11080], cr: [153, 306] },
+    CA: { name: "California", wh: "ca", b: { s: [[0, 1], [11079, 2], [26264, 4], [41452, 6], [57542, 8], [72724, 9.3], [371479, 10.3], [445771, 11.3], [742953, 12.3], [1000000, 13.3]], m: [[0, 1], [22158, 2], [52528, 4], [82904, 6], [115084, 8], [145448, 9.3], [742958, 10.3], [891542, 11.3], [1000000, 12.3], [1485906, 13.3]] }, sd: [5540, 11080], cr: [153, 306] },
     CT: { name: "Connecticut", b: { s: [[0, 2], [10000, 4.5], [50000, 5.5], [100000, 6], [200000, 6.5], [250000, 6.9], [500000, 6.99]], m: [[0, 2], [20000, 4.5], [100000, 5.5], [200000, 6], [400000, 6.5], [500000, 6.9], [1000000, 6.99]] }, pe: [15000, 24000] },
     DE: { name: "Delaware", b: { s: [[2000, 2.2], [5000, 3.9], [10000, 4.8], [20000, 5.2], [25000, 5.55], [60000, 6.6]], m: [[2000, 2.2], [5000, 3.9], [10000, 4.8], [20000, 5.2], [25000, 5.55], [60000, 6.6]] }, sd: [3250, 6500], cr: [110, 220], local: 1 },
     HI: { name: "Hawaii", b: { s: [[0, 1.4], [9600, 3.2], [14400, 5.5], [19200, 6.4], [24000, 6.8], [36000, 7.2], [48000, 7.6], [125000, 7.9], [175000, 8.25], [225000, 9], [275000, 10], [325000, 11]], m: [[0, 1.4], [19200, 3.2], [28800, 5.5], [38400, 6.4], [48000, 6.8], [72000, 7.2], [96000, 7.6], [250000, 7.9], [350000, 8.25], [450000, 9], [550000, 10], [650000, 11]] }, sd: [4400, 8800], pe: [1144, 2288] },
@@ -193,6 +195,24 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     var tax = Math.max(0, bracketTax(taxable, s.b[filing === "mfj" ? "m" : "s"]) - (s.cr ? s.cr[k] : 0));
     return { tax: tax, taxable: taxable };
   }
+  // CA EDD 2026 Method B. Tables 5-7 (annual): [over, rate, plus]. Table 1 low-income limits per period: [single or married 0-1, married 2+ or HOH].
+  var CA = {
+    low: { 52: [363, 727], 26: [727, 1454], 24: [787, 1575], 12: [1575, 3149] }, sd: [5706, 11412], allow: 168.30, sdi: .013,
+    t: {
+      s: [[0, .011, 0], [11079, .022, 121.87], [26264, .044, 455.94], [41452, .066, 1124.21], [57542, .088, 2186.15], [72724, .1023, 3522.17], [371479, .1133, 34084.81], [445771, .1243, 42502.09], [742953, .1353, 79441.81], [1000000, .1463, 114220.27]],
+      m: [[0, .011, 0], [22158, .022, 243.74], [52528, .044, 911.88], [82904, .066, 2248.42], [115084, .088, 4372.30], [145448, .1023, 7044.33], [742958, .1133, 68169.60], [891542, .1243, 85004.17], [1000000, .1353, 98485.50], [1485906, .1463, 164228.58]],
+      h: [[0, .011, 0], [22173, .022, 243.90], [52530, .044, 911.75], [67716, .066, 1579.93], [83805, .088, 2641.80], [98990, .1023, 3978.08], [505208, .1133, 45534.18], [606251, .1243, 56982.35], [1000000, .1353, 105925.35], [1010417, .1463, 107334.77]]
+    }
+  };
+  // Per-paycheck CA withholding. Allowances default to 1 (2 if married filing jointly), as on a DE 4 left at its usual count.
+  function caWithhold(wages, n, filing, allowances) {
+    var al = allowances === undefined || allowances === "" ? (filing === "mfj" ? 2 : 1) : Math.max(0, Math.floor(+allowances || 0));
+    var high = filing === "hoh" || (filing === "mfj" && al >= 2), low = CA.low[n] || [CA.low[26][0] * 26 / n, CA.low[26][1] * 26 / n];
+    if (wages <= low[high ? 1 : 0]) return 0;
+    var x = Math.max(0, wages * n - CA.sd[high ? 1 : 0]), rows = CA.t[filing === "hoh" ? "h" : filing === "mfj" ? "m" : "s"], r = rows[0];
+    for (var i = 0; i < rows.length; i++) if (x > rows[i][0]) r = rows[i];
+    return Math.max(0, r[2] + r[1] * (x - r[0]) - al * CA.allow) / n;
+  }
   function estimate(o) {
     var n = +o.perYear || 26, gross = Math.max(0, +o.gross || 0), filing = FED[o.filing] ? o.filing : "single";
     var retire = Math.max(0, +o.retire || 0), health = Math.max(0, +o.health || 0);
@@ -203,17 +223,21 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
     var fed = fedY / n + Math.max(0, +o.extra || 0);
     var ss = Math.min(ficaWagesY, SS_BASE) * SS_RATE / n;
     var med = (ficaWagesY * MED + Math.max(0, ficaWagesY - ADD_MED_OVER) * ADD_MED) / n;
-    var st = stateAnnual(o.state, incomeWagesY, filing), state = st.tax / n;
+    var st = stateAnnual(o.state, incomeWagesY, filing), state = st.tax / n, sdi = 0;
+    if (STATES[o.state] && STATES[o.state].wh === "ca") {
+      state = caWithhold(incomeWagesY / n, n, filing, o.allowances); st = { tax: state * n };
+      sdi = (ficaWagesY / n) * CA.sdi;
+    }
     var r2 = function (v) { return Math.round(v * 100) / 100; };
-    var net = gross - retire - health - fed - ss - med - state;
+    var net = gross - retire - health - fed - ss - med - state - sdi;
     return {
-      gross: r2(gross), retire: r2(retire), health: r2(health), federal: r2(fed), socialSecurity: r2(ss), medicare: r2(med), state: r2(state),
+      gross: r2(gross), retire: r2(retire), health: r2(health), federal: r2(fed), socialSecurity: r2(ss), medicare: r2(med), state: r2(state), sdi: r2(sdi),
       net: r2(net), netYearly: r2(net * n), grossYearly: r2(gross * n), federalYearly: r2(fedY), stateYearly: r2(st.tax),
-      adjustedAnnual: r2(adjusted), local: !!(STATES[o.state] && STATES[o.state].local), noStateTax: !!(STATES[o.state] && STATES[o.state].none)
+      adjustedAnnual: r2(adjusted), local: !!(STATES[o.state] && STATES[o.state].local), noStateTax: !!(STATES[o.state] && STATES[o.state].none), withholding: !!(STATES[o.state] && STATES[o.state].wh)
     };
   }
   root.PT = root.PT || {};
-  root.PT.paycheck = { estimate: estimate, federalAnnual: federalAnnual, stateAnnual: stateAnnual, STATES: STATES, FED: FED };
+  root.PT.paycheck = { estimate: estimate, federalAnnual: federalAnnual, stateAnnual: stateAnnual, caWithhold: caWithhold, CA: CA, STATES: STATES, FED: FED };
 })(typeof window !== "undefined" ? window : globalThis);
 
 // Raise calculator. Runs in the browser only. Uses PT.paycheck (take-home pay's 2026 tables) for the per-check difference.
