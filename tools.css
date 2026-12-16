@@ -309,3 +309,8 @@
 .pt-tool .split-pick select{width:100%}
 .pt-tool .split-own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .pt-tool [hidden]{display:none!important}
+.pt-tool .seg button,.pt-tool .add,.pt-tool .rm,.pt-tool .btn.small,.pt-tool .chips button{min-height:44px}
+.pt-tool .rm{min-width:44px}
+.pt-tool input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]),.pt-tool select{min-height:44px}
+.pt-tool label.seg-note:has(>input[type=checkbox]){min-height:44px}
+.pt-tool input[type=checkbox]{width:20px;height:20px;flex:none}
