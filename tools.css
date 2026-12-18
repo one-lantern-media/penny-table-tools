@@ -314,3 +314,37 @@
 .pt-tool input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]),.pt-tool select{min-height:44px}
 .pt-tool label.seg-note:has(>input[type=checkbox]){min-height:44px}
 .pt-tool input[type=checkbox]{width:20px;height:20px;flex:none}
+@media (max-width:520px){.pt-tool .tool-head{padding:8px 0 16px}
+.pt-tool .tool-head h1{font-size:31px;margin:10px 0 8px}
+.pt-tool .tool-head .lede{font-size:17px;line-height:1.45}
+.pt-tool .tool-head .badges{margin-top:12px;gap:6px}
+.pt-tool .tool-head .badge{font-size:12px;padding:5px 9px}
+.pt-tool .layout{padding-top:18px}
+.pt-tool .panel{padding:20px 18px}
+.pt-tool .line:not(.c4):not(.c5):not(.c6){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.pt-tool .panel.inputs{container:ptinputs/inline-size}
+@container ptinputs (min-width:421px) and (max-width:620px){.pt-tool .line,.pt-tool .line.c5{position:relative;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pt-tool .line.c4{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pt-tool .line.c6{position:relative;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pt-tool .line .nm{grid-column:1/-1;padding-right:52px}
+.pt-tool .line .rm{position:absolute;top:18px;right:0}
+.pt-tool .line>div:empty{display:none}
+.pt-tool table.debts thead{display:none}
+.pt-tool table.debts tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px;margin-bottom:10px}
+.pt-tool table.debts td:first-child{grid-column:1/-1}
+.pt-tool table.debts td[data-label]:before{content:attr(data-label);display:block;font:600 12px/1.4 var(--body);color:var(--ink-2);margin-bottom:2px}
+.pt-tool table.debts td:last-child{align-self:end}
+.pt-tool table.debts.custom td.row-btns{grid-column:1/-1;justify-self:end;margin-top:-4px}}
+.pt-tool .btn.small{min-height:44px}
+.pt-tool .fld:has(>#filing){grid-column:1/-1}
+@media screen and (max-width:1240px){.pt-tool .layout{grid-template-columns:1fr}
+.pt-tool .result{position:static}}
+/* Rules for GL's own listing pages. make_repo.py appends these to tools.css unscoped (everything else is scoped to .pt-tool). */
+/* Tools we like listings under 1280px: GL stacks the sidebar below the body, so "Visit site" sat near the end of the page. Bring it up under the intro (18 Dec 2026). */
+@media (max-width:1279px){@supports selector(:has(*)){
+.flex-col:has(.flex-1 .detail-introduction):has([area=detail_page_sidebar]){gap:0!important}
+.flex-col:has(.flex-1 .detail-introduction):has([area=detail_page_sidebar]) :is(.flex-1:has(.detail-introduction),.w-full:has([area=detail_page_sidebar]),.sticky:has([area=detail_page_sidebar]),.blocks){display:contents}
+[area=detail_page_main],[area=detail_page_sidebar]{order:3;margin-top:0!important;margin-bottom:32px!important}
+[area=detail_page_main]:has(h1),.detail-introduction[area=detail_page_main]{order:1;margin-bottom:20px!important}
+a[area=detail_page_sidebar]{order:2;flex:none!important;min-height:44px}
+}}

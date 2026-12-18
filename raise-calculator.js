@@ -4,7 +4,7 @@ var host = document.querySelector('[data-tool="raise-calculator"]');
 if (!host || host.getAttribute('data-pt-ready')) return;
 host.setAttribute('data-pt-ready', '1');
 host.classList.add('pt-tool');
-host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your raise</h2>\n      <p class=\"hint\">Example numbers are filled in. Pay amounts are before tax.</p>\n      <div class=\"seg-wrap\" style=\"margin-top:0\">\n        <p id=\"m-label\" style=\"font-weight:700;margin:0 0 8px\">What do you know?</p>\n        <div class=\"seg\" role=\"group\" aria-labelledby=\"m-label\">\n          <button type=\"button\" data-mode=\"new\" aria-pressed=\"true\">My old and new pay</button>\n          <button type=\"button\" data-mode=\"pct\" aria-pressed=\"false\">The raise as a percent</button>\n        </div>\n      </div>\n      <div class=\"fields2\" style=\"margin-top:18px\">\n        <div class=\"fld\"><label for=\"unit\">Pay is</label><select id=\"unit\"><option value=\"hour\" selected>Per hour</option><option value=\"year\">Per year</option></select></div>\n        <div class=\"fld\" id=\"hours-box\"><label for=\"hours\">Hours a week</label><input id=\"hours\" inputmode=\"decimal\" value=\"40\"></div>\n        <div class=\"fld\"><label for=\"old\">Old pay</label><div class=\"money\"><span>$</span><input id=\"old\" inputmode=\"decimal\" value=\"18\"></div></div>\n        <div class=\"fld\" id=\"new-box\"><label for=\"new\">New pay</label><div class=\"money\"><span>$</span><input id=\"new\" inputmode=\"decimal\" value=\"19.50\"></div></div>\n        <div class=\"fld\" id=\"pct-box\" hidden><label for=\"pct\">Raise</label><div class=\"money\"><span>%</span><input id=\"pct\" inputmode=\"decimal\" value=\"3\"></div></div>\n      </div>\n      <details class=\"how\" style=\"margin-top:20px\">\n        <summary>For the paycheck after tax: how you&rsquo;re paid and taxed</summary>\n        <div class=\"fields2\">\n          <div class=\"fld\"><label for=\"per\">How often you&rsquo;re paid</label><select id=\"per\"><option value=\"52\">Every week</option><option value=\"26\" selected>Every 2 weeks</option><option value=\"24\">Twice a month</option><option value=\"12\">Once a month</option></select></div>\n          <div class=\"fld\"><label for=\"filing\">Filing status on your W-4</label><select id=\"filing\"><option value=\"single\">Single or married filing separately</option><option value=\"mfj\">Married filing jointly</option><option value=\"hoh\">Head of household</option></select></div>\n          <div class=\"fld\"><label for=\"state\">State you work in</label><select id=\"state\"></select></div>\n        </div>\n      </details>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Raise check</span><span data-today></span></div>\n      <div class=\"sub\" id=\"head-sub\">Your raise</div>\n      <div class=\"big-date\" id=\"head\">&ndash;</div>\n      <div class=\"sub\" id=\"head-2\"></div>\n      <div class=\"row\"><span>More per hour</span><span class=\"num\" id=\"r-hour\"></span></div>\n      <div class=\"row\"><span>More per year, before tax</span><span class=\"num\" id=\"r-year\"></span></div>\n      <div class=\"row\"><span>More per paycheck, before tax</span><span class=\"num\" id=\"r-check\"></span></div>\n      <div class=\"row total\"><span>More per paycheck, after tax</span><span class=\"num good\" id=\"r-net\"></span></div>\n      <div class=\"row\"><span>More per year, after tax</span><span class=\"num\" id=\"r-net-y\"></span></div>\n      <div class=\"note-line\" id=\"cpi-line\"></div>\n      <div class=\"note-line\">After-tax figures use the same 2026 federal, Social Security, Medicare and state tables as the <a href=\"/page/tools/take-home-pay\">take-home pay calculator</a>, with no pre-tax deductions.</div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my raise (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">An estimate for education, not tax or financial advice. Your pay stub has the real figures.</p>\n    </div>\n  </aside>\n</div>\n";
+host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs\">\n      <h2>Your raise</h2>\n      <p class=\"hint\">Example numbers are filled in. Pay amounts are before tax.</p>\n      <div class=\"seg-wrap\" style=\"margin-top:0\">\n        <p id=\"m-label\" style=\"font-weight:700;margin:0 0 8px\">What do you know?</p>\n        <div class=\"seg\" role=\"group\" aria-labelledby=\"m-label\">\n          <button type=\"button\" data-mode=\"new\" aria-pressed=\"true\">My old and new pay</button>\n          <button type=\"button\" data-mode=\"pct\" aria-pressed=\"false\">The raise as a percent</button>\n        </div>\n      </div>\n      <div class=\"fields2\" style=\"margin-top:18px\">\n        <div class=\"fld\"><label for=\"unit\">Pay is</label><select id=\"unit\"><option value=\"hour\" selected>Per hour</option><option value=\"year\">Per year</option></select></div>\n        <div class=\"fld\" id=\"hours-box\"><label for=\"hours\">Hours a week</label><input id=\"hours\" inputmode=\"decimal\" value=\"40\"></div>\n        <div class=\"fld\"><label for=\"old\">Old pay</label><div class=\"money\"><span>$</span><input id=\"old\" inputmode=\"decimal\" value=\"18\"></div></div>\n        <div class=\"fld\" id=\"new-box\"><label for=\"new\">New pay</label><div class=\"money\"><span>$</span><input id=\"new\" inputmode=\"decimal\" value=\"19.50\"></div></div>\n        <div class=\"fld\" id=\"pct-box\" hidden><label for=\"pct\">Raise</label><div class=\"money\"><span>%</span><input id=\"pct\" inputmode=\"decimal\" value=\"3\"></div></div>\n      </div>\n      <details class=\"how\" style=\"margin-top:20px\">\n        <summary>For the paycheck after tax: how you&rsquo;re paid and taxed</summary>\n        <div class=\"fields2\">\n          <div class=\"fld\"><label for=\"per\">How often you&rsquo;re paid</label><select id=\"per\"><option value=\"52\">Every week</option><option value=\"26\" selected>Every 2 weeks</option><option value=\"24\">Twice a month</option><option value=\"12\">Once a month</option></select></div>\n          <div class=\"fld\"><label for=\"filing\">Filing status on your W-4</label><select id=\"filing\"><option value=\"single\">Single / married separately</option><option value=\"mfj\">Married filing jointly</option><option value=\"hoh\">Head of household</option></select></div>\n          <div class=\"fld\"><label for=\"state\">State you work in</label><select id=\"state\"></select></div>\n        </div>\n      </details>\n    </div>\n  </div>\n  <aside class=\"result\" aria-live=\"polite\">\n    <div class=\"receipt\">\n      <div class=\"tag\"><span>Raise check</span><span data-today></span></div>\n      <div class=\"sub\" id=\"head-sub\">Your raise</div>\n      <div class=\"big-date\" id=\"head\">&ndash;</div>\n      <div class=\"sub\" id=\"head-2\"></div>\n      <div class=\"row\"><span>More per hour</span><span class=\"num\" id=\"r-hour\"></span></div>\n      <div class=\"row\"><span>More per year, before tax</span><span class=\"num\" id=\"r-year\"></span></div>\n      <div class=\"row\"><span>More per paycheck, before tax</span><span class=\"num\" id=\"r-check\"></span></div>\n      <div class=\"row total\"><span>More per paycheck, after tax</span><span class=\"num good\" id=\"r-net\"></span></div>\n      <div class=\"row\"><span>More per year, after tax</span><span class=\"num\" id=\"r-net-y\"></span></div>\n      <div class=\"note-line\" id=\"cpi-line\"></div>\n      <div class=\"note-line\">After-tax figures use the same 2026 federal, Social Security, Medicare and state tables as the <a href=\"/page/tools/take-home-pay\">take-home pay calculator</a>, with no pre-tax deductions.</div>\n      <div class=\"actions\">\n        <button class=\"btn\" type=\"button\" data-print>Print my raise (PDF)</button>\n        <button class=\"btn ghost\" type=\"button\" id=\"csv\">Download CSV</button>\n      </div>\n      <p class=\"not-advice\">An estimate for education, not tax or financial advice. Your pay stub has the real figures.</p>\n    </div>\n  </aside>\n</div>\n";
 })();
 // Shared helpers for every tool. Runs in the browser only; nothing is sent or saved.
 (function (root) {
@@ -273,8 +273,8 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
 
 // Generated by data/fetch_cpi.py. Do not edit by hand.
 (function (root) { root.PT = root.PT || {}; root.PT.CPI = {
-"month": "September 2026",
-"vs": "September 2025",
+"month": "November 2026",
+"vs": "November 2025",
 "source": "U.S. Bureau of Labor Statistics, CPI-U, not seasonally adjusted (api.bls.gov)",
 "rows": [
 {
@@ -285,92 +285,87 @@ host.innerHTML = "<div class=\"layout\">\n  <div>\n    <div class=\"panel inputs
 {
 "id": "CUUR0000SAF11",
 "label": "Groceries (food at home)",
-"change": 1.8
+"change": 3.1
 },
 {
 "id": "CUUR0000SEFV",
 "label": "Eating out",
-"change": 3.5
+"change": 3.9
 },
 {
 "id": "CUUR0000SEHA",
 "label": "Rent",
-"change": 2.8
+"change": 3.0
 },
 {
 "id": "CUUR0000SEHF01",
 "label": "Electricity",
-"change": 4.4
+"change": 3.7
 },
 {
 "id": "CUUR0000SEHF02",
 "label": "Gas utility (piped)",
-"change": 5.0
+"change": 3.5
 },
 {
 "id": "CUUR0000SEHG",
 "label": "Water, sewer and trash",
-"change": 4.8
+"change": 5.6
 },
 {
 "id": "CUUR0000SETB01",
 "label": "Gasoline",
-"change": 34.2
-},
-{
-"id": "CUUR0000SETE",
-"label": "Car insurance",
-"change": -5.0
+"change": 22.2
 },
 {
 "id": "CUUR0000SETA01",
 "label": "New cars and trucks",
-"change": 0.6
+"change": 0.8
 },
 {
 "id": "CUUR0000SETA02",
 "label": "Used cars and trucks",
-"change": -1.5
+"change": -4.9
 },
 {
 "id": "CUUR0000SETG",
 "label": "Public transportation",
-"change": 15.6
+"change": 21.5
 },
 {
 "id": "CUUR0000SAM",
 "label": "Medical care",
-"change": 1.5
+"change": 1.6
 },
 {
 "id": "CUUR0000SEEB03",
 "label": "Child care and preschool",
-"change": 3.1
+"change": 3.3
 },
 {
 "id": "CUUR0000SAA",
 "label": "Clothing",
-"change": 3.4
+"change": 3.8
 },
 {
 "id": "CUUR0000SAH3",
 "label": "Household furnishings and supplies",
-"change": 1.6
+"change": 1.5
 },
 {
 "id": "CUUR0000SAG1",
 "label": "Personal care",
-"change": 3.7
+"change": 3.9
 },
 {
 "id": "CUUR0000SAR",
 "label": "Recreation",
-"change": 2.8
+"change": 4.3
 },
 {
 "id": "CUUR0000SAE",
 "label": "Education and communication",
-"change": 2.3
+"change": 2.2
 }
 ]
 }; })(typeof window !== "undefined" ? window : globalThis);
